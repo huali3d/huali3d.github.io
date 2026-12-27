@@ -1,0 +1,121 @@
+name: MakerWorld Top 9
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 1 * * *'
+permissions:
+  contents: read
+concurrency: makerworld-sync
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright pillow
+      - name: Read public ranking and validate covers
+        run: |
+          python - <<'PY'
+          import json, re, base64, io, datetime
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          out=Path('rank.js')
+          previous=json.loads(out.read_text().split('=',1)[1].strip().rstrip(';'))['items']
+          category={a[2].split('/')[-1].split('-')[0]:a[1] for a in previous}
+          items=[]
+          ids=set()
+          with sync_playwright() as pw:
+              browser=pw.chromium.launch(channel='chrome')
+              page=browser.new_page(locale='zh-CN',viewport={'width':1600,'height':1400})
+              response=page.goto('https://makerworld.com.cn/zh/%40dreamwaver/upload?orderBy=downloadCount',wait_until='domcontentloaded',timeout=60000)
+              print('HTTP',response.status,flush=True)
+              cards=page.locator('a[href*="/zh/models/"]:visible')
+              try:
+                  cards.nth(8).wait_for(timeout=60000)
+              except Exception:
+                  print(page.title(),page.locator('body').inner_text()[:230])
+                  raise
+              assert 'dreamwaver' in page.url and 'downloadCount' in page.url
+              for card in cards.all():
+                  url=card.evaluate('a=>a.href').split('?')[0].split('#')[0]
+                  match=re.fullmatch(r'https://makerworld[.]com[.]cn/zh/models/([0-9]+)(?:-[^/]+)?',url)
+                  if not match or match[1] in ids: continue
+                  card.scroll_into_view_if_needed()
+                  block=card
+                  for depth in range(5):
+                      text=block.inner_text().strip().splitlines()
+                      metrics=[s.strip().replace(',','') for s in text if re.fullmatch('[0-9,]+',s.strip())]
+                      if len(metrics)>=3 and block.locator('img').count(): break
+                      block=block.locator('..')
+                  else: raise ValueError(('Unexpected card layout',text[:12]))
+                  print(text[:12],flush=True)
+                  img=block.locator('img').first
+                  img.scroll_into_view_if_needed()
+                  src=img.evaluate('i=>i.currentSrc||i.src')
+                  host=urlsplit(src).hostname or ''
+                  assert src.startswith('https://') and host.endswith(('.makerworld.com.cn','.makerworld.com','.bblmw.com','.bambulab.com','.bambulab.cn','.bblmw.cn')),host
+                  title=next((s.strip() for s in text if s.strip() and not s.strip().isdigit() and s.strip() not in ('独家','原创')),img.get_attribute('alt'))
+                  assert title and len(title)<250
+                  result=page.request.get(src,timeout=30000,max_redirects=0)
+                  assert result.ok,result.status
+                  im=Image.open(io.BytesIO(result.body()))
+                  assert im.width>=200 and im.width*im.height<30000000
+                  im.thumbnail((960,960))
+                  buf=io.BytesIO()
+                  im.save(buf,'WEBP',quality=88)
+                  cover='data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()
+                  group=category.get(match[1],'建筑' if re.search('塔|建筑|宫殿|城堡',title) else '雕塑' if re.search('像|雕塑|雕刻',title) else '摆件')
+                  items.append([title,group,url,int(metrics[2]),int(metrics[0]),cover])
+                  ids.add(match[1])
+                  if len(items)==9: break
+              browser.close()
+          counts=[a[3] for a in items]
+          assert len(ids)==9 and counts==sorted(counts,reverse=True) and counts[0]>0,counts
+          print('Downloads',counts)
+          date=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y.%m.%d')
+          out.write_text('window.dailyTop='+json.dumps(dict(date=date,items=items),ensure_ascii=False)+';'+chr(10))
+          PY
+          node --check rank.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranking
+          path: rank.js
+          retention-days: 1
+  publish:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ranking
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rank.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh MakerWorld top nine'
+            git push origin HEAD:main
+          fi
+          mkdir public
+          git archive HEAD | tar -x -C public --exclude=.github
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+      - name: Check live ranking
+        run: |
+          for n in {1..10}; do
+            if curl -fsS --max-time 15 "https://huali3d.github.io/rank.js?run=$GITHUB_RUN_ID-$n" | cmp - rank.js; then exit 0; fi
+            sleep 10
+          done
+          exit 1
