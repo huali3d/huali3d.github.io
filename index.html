@@ -10,16 +10,17 @@
 <meta property="og:image" content="https://huali3d.github.io/raphael.webp">
 <link rel="canonical" href="https://huali3d.github.io/">
 <link rel="icon" type="image/svg+xml" href="mark.svg">
-<link rel="preload" href="raphael.webp" as="image">
+<link rel="preload" href="sakura.webp" as="image">
 <script>try{if(localStorage.getItem('dw-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
-<link rel="stylesheet" href="style.css">
-<script defer src="main.js"></script>
+<link rel="stylesheet" href="sakura.css">
+<script defer src="rank.js"></script>
+<script defer src="studio.js"></script>
 </head>
 <body>
 <header>
   <div class="wrap bar">
     <a class="brand" href="#home" aria-label="Dreamwaver 首页"><img src="mark.svg" width="33" height="35" alt="">Dreamwaver</a>
-    <nav aria-label="主导航" id="nav"><a href="#home" aria-current="location">首页</a><a href="#works">精选作品</a><a href="#about">关于我</a></nav>
+    <nav aria-label="主导航" id="nav"><a href="#home" aria-current="location">首页</a><a href="#works">精选作品</a><a href="#showcase">旋转展台</a><a href="#about">关于我</a></nav>
     <div class="actions">
       <button id="theme" class="icon-btn" aria-label="切换深色模式"><svg class="icon moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/></svg><svg class="icon sun" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
       <a class="github" href="https://github.com/mengkuku" target="_blank" rel="noopener noreferrer" aria-label="GitHub 个人主页">
@@ -33,22 +34,13 @@
   <section class="hero" id="home" aria-labelledby="intro">
     <div class="wrap hero-grid">
       <div class="intro">
-        <p class="eyebrow">3D DESIGNER</p>
+        <p class="eyebrow">HUALI · 3D ATELIER</p>
         <h1 id="intro">你好，我是<span>花梨</span></h1>
-        <p class="lead">从古典雕塑到微缩建筑，我用 3D 打印，<br>把喜欢的细节一层层留住。</p>
+        <p class="lead">把喜欢的风景和故事，<br>一层层打印成掌心里的小世界。</p>
         <div class="buttons">
           <a class="pill primary" href="#works">浏览作品 <svg class="icon down" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a>
           <a class="pill secondary" href="https://makerworld.com.cn/zh/%40dreamwaver/upload?orderBy=downloadCount" target="_blank" rel="noopener noreferrer">MakerWorld <svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
         </div>
-      </div>
-      <div class="stage">
-        <div class="orbit" aria-hidden="true"><i></i><b></b></div>
-        <div class="viewer" tabindex="0" role="slider" aria-label="旋转拉斐尔模型，可使用方向键" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 度">
-          <div class="base-shadow"></div>
-          <img class="poster" src="raphael.webp" alt="大天使拉斐尔，双翼垂落，俯身捧着圣杯的白色雕塑" width="1440" height="1440" fetchpriority="high" draggable="false">
-          <canvas width="768" height="768" hidden></canvas>
-        </div>
-        <button class="spin" aria-label="自动旋转拉斐尔模型" aria-pressed="false"><svg class="icon turn" aria-hidden="true" viewBox="0 0 32 22"><path d="M10 12.5 14 16l-4 3.5M14 16C6 15.5 2 13.3 2 10c0-3.5 6-6 14-6s14 2.5 14 6c0 3-4.2 5.1-10.3 5.8"/></svg><span>拖动旋转</span></button>
       </div>
     </div>
   </section>
@@ -98,7 +90,17 @@
 <p id="result" class="sr" aria-live="polite"></p>
     <a class="all-link" href="https://makerworld.com.cn/zh/%40dreamwaver/upload?orderBy=downloadCount" target="_blank" rel="noopener noreferrer">在 MakerWorld 查看全部作品 <svg class="icon out" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   </section>
-  <section id="about" aria-labelledby="about-name">
+  <section class="showcase" id="showcase"><div class="wrap hero-grid"><div class="intro"><p class="eyebrow">360° GALLERY</p><h2>大天使拉斐尔</h2><p class="lead">轻轻转动雕像，看看翅膀背面的羽纹。</p><a class="text-link" target="_blank" rel="noopener noreferrer" href="https://makerworld.com.cn/zh/models/3545900-da-tian-shi-la-fei-er-gu-dian-peng-chi-sheng-bei">在 MakerWorld 查看 ↗</a></div>      <div class="stage">
+        <div class="orbit" aria-hidden="true"><i></i><b></b></div>
+        <div class="viewer" tabindex="0" role="slider" aria-label="旋转拉斐尔模型，可使用方向键" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 度">
+          <div class="base-shadow"></div>
+          <img class="poster" src="raphael.webp" alt="大天使拉斐尔，双翼垂落，俯身捧着圣杯的白色雕塑" width="1440" height="1440" fetchpriority="high" draggable="false">
+          <canvas width="768" height="768" hidden></canvas>
+        </div>
+        <button class="spin" aria-label="自动旋转拉斐尔模型" aria-pressed="false"><svg class="icon turn" aria-hidden="true" viewBox="0 0 32 22"><path d="M10 12.5 14 16l-4 3.5M14 16C6 15.5 2 13.3 2 10c0-3.5 6-6 14-6s14 2.5 14 6c0 3-4.2 5.1-10.3 5.8"/></svg><span>拖动旋转</span></button>
+      </div>
+</div></section>
+<section id="about" aria-labelledby="about-name">
     <div class="wrap about-content">
       <div>
         <p class="eyebrow">ABOUT ME</p>
